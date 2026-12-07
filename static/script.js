@@ -252,11 +252,6 @@ function initComments() {
 
         if (commentForm.querySelector(commentFormWebsiteQuery).value) return;
 
-        if (Date.now() - loaded < 4000) {
-            showMessage("Bot check: wait a few seconds and try again...", 3000);
-            return;
-        }
-
         const name = commentForm.querySelector(commentFormNameQuery).value.trim();
         const comment = commentForm.querySelector(commentFormCommentQuery).value.trim();
 
@@ -271,6 +266,11 @@ function initComments() {
         }
 
         showMessage("Submitting...");
+
+        // Light bot check: never send within 4 seconds of the page loading. Instead of
+        // rejecting a quick (e.g. pasted) comment, wait out the remainder and then send.
+        const wait = 4000 - (Date.now() - loaded);
+        if (wait > 0) await new Promise(resolve => setTimeout(resolve, wait));
 
         try {
             const res = await fetch(commentAPI, {
